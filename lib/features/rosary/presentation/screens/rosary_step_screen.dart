@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/localization_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../shared/services/share_image_service.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
 import '../../../../shared/widgets/litany_text_view.dart';
 import '../../../../shared/widgets/prayer_text_view.dart';
+import '../../../../shared/widgets/share_actions.dart';
 import '../../domain/rosary_state.dart';
 import '../providers/rosary_providers.dart';
 
@@ -54,6 +56,37 @@ class RosaryStepScreen extends ConsumerWidget {
                   strings: strings,
                   onBack: () => _goBack(context),
                   onRestart: () => _restart(context, ref),
+                  onShareText: () => ShareImageService.shareText(
+                    context: context,
+                    text:
+                        '${step.prayer.title()}\n\n${step.prayer.text()}\n\n'
+                        '${strings.shareSource}: Sala Katoliki App',
+                    subject: step.prayer.title(),
+                    failureMessage: strings.shareFailed,
+                  ),
+                  onShareImage: () => ShareImageService.shareImage(
+                    context: context,
+                    content: ShareCardContent(
+                      title: step.prayer.title(),
+                      eyebrow: [
+                        session.mystery.title,
+                        if (step.mysteryTitle != null)
+                          step.mysteryTitle!.split(':').first.trim(),
+                        strings.rosaryStepStepLabel(
+                          session.stepIndex + 1,
+                          session.steps.length,
+                        ),
+                      ].join(' • '),
+                      body: step.prayer.readingText,
+                      source: 'Sala Katoliki App',
+                      sourceLabel: strings.shareSource,
+                    ),
+                    shareText:
+                        '${step.prayer.title()}\n\n${step.prayer.text()}\n\n'
+                        '${strings.shareSource}: Sala Katoliki App',
+                    subject: step.prayer.title(),
+                    failureMessage: strings.shareImageFailed,
+                  ),
                 ),
                 Divider(height: 1, color: Theme.of(context).dividerTheme.color),
                 Expanded(
@@ -173,12 +206,16 @@ class _TopBar extends StatelessWidget {
     required this.strings,
     required this.onBack,
     required this.onRestart,
+    required this.onShareText,
+    required this.onShareImage,
   });
 
   final String title;
   final AppStrings strings;
   final VoidCallback onBack;
   final VoidCallback onRestart;
+  final VoidCallback onShareText;
+  final VoidCallback onShareImage;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +236,11 @@ class _TopBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+          ),
+          ShareActionButtons(
+            strings: strings,
+            onShareText: onShareText,
+            onShareImage: onShareImage,
           ),
           IconButton(
             tooltip: strings.rosaryStepRestart,
