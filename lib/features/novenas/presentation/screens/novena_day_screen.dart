@@ -276,8 +276,9 @@ class _NovenaDayScreenState extends ConsumerState<NovenaDayScreen> {
           novena.days.length,
         ),
         body: dayBody,
-        source: 'Sala Katoliki App',
-        sourceLabel: strings.novenaDaySource,
+        readingStyle: ShareImageService.readingStyleForNovena(novena.style),
+        footerText: strings.shareFooter,
+        endLabel: strings.shareEnd,
       ),
       shareText: shareText,
       subject: novena.title,
@@ -340,7 +341,7 @@ class _ActionBar extends StatelessWidget {
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate_outlined),
           ),
-          ShareActionButtons(
+          ShareActionButton(
             strings: strings,
             onShareText: onShareText,
             onShareImage: onShareImage,
