@@ -40,7 +40,8 @@ final novenaByIdProvider = FutureProvider.family<NovenaModel?, String>((
   ref,
   novenaId,
 ) async {
-  final novenas = await ref.watch(novenasProvider.future);
+  ref.watch(activeLanguageProvider);
+  final novenas = await ref.read(novenasProvider.future);
   for (final novena in novenas) {
     if (novena.id == novenaId) {
       return novena;
