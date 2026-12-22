@@ -77,7 +77,7 @@ class NovenaClosingPrayerScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                       ),
-                      ShareActionButtons(
+                      ShareActionButton(
                         strings: strings,
                         onShareText: () => ShareImageService.shareText(
                           context: context,
@@ -93,8 +93,11 @@ class NovenaClosingPrayerScreen extends ConsumerWidget {
                             title: closingPrayer.title,
                             eyebrow: novena.title,
                             body: closingPrayer.readingText,
-                            source: 'Sala Katoliki App',
-                            sourceLabel: strings.shareSource,
+                            readingStyle: isStRitaNovena
+                                ? ShareReadingStyle.litanyStRita
+                                : ShareReadingStyle.litany,
+                            footerText: strings.shareFooter,
+                            endLabel: strings.shareEnd,
                           ),
                           shareText:
                               '${closingPrayer.title}\n\n${closingPrayer.body}\n\n'
