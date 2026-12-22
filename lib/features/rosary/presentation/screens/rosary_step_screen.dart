@@ -78,8 +78,11 @@ class RosaryStepScreen extends ConsumerWidget {
                         ),
                       ].join(' • '),
                       body: step.prayer.readingText,
-                      source: 'Sala Katoliki App',
-                      sourceLabel: strings.shareSource,
+                      readingStyle: ShareImageService.readingStyleForPrayer(
+                        step.prayer.style,
+                      ),
+                      footerText: strings.shareFooter,
+                      endLabel: strings.shareEnd,
                     ),
                     shareText:
                         '${step.prayer.title()}\n\n${step.prayer.text()}\n\n'
@@ -237,7 +240,7 @@ class _TopBar extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          ShareActionButtons(
+          ShareActionButton(
             strings: strings,
             onShareText: onShareText,
             onShareImage: onShareImage,
