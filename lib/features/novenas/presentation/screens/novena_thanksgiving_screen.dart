@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/localization_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/navigation_utils.dart';
+import '../../../../shared/services/share_image_service.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
 import '../../../../shared/widgets/novena_text_view.dart';
+import '../../../../shared/widgets/share_actions.dart';
 import '../providers/novena_providers.dart';
 
 class NovenaThanksgivingScreen extends ConsumerWidget {
@@ -73,6 +75,32 @@ class NovenaThanksgivingScreen extends ConsumerWidget {
                         child: Text(
                           section.title,
                           style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                      ),
+                      ShareActionButtons(
+                        strings: strings,
+                        onShareText: () => ShareImageService.shareText(
+                          context: context,
+                          text:
+                              '${section.title}\n\n${section.body}\n\n'
+                              '${strings.shareSource}: Sala Katoliki App',
+                          subject: section.title,
+                          failureMessage: strings.shareFailed,
+                        ),
+                        onShareImage: () => ShareImageService.shareImage(
+                          context: context,
+                          content: ShareCardContent(
+                            title: section.title,
+                            eyebrow: novena.title,
+                            body: section.readingText,
+                            source: 'Sala Katoliki App',
+                            sourceLabel: strings.shareSource,
+                          ),
+                          shareText:
+                              '${section.title}\n\n${section.body}\n\n'
+                              '${strings.shareSource}: Sala Katoliki App',
+                          subject: section.title,
+                          failureMessage: strings.shareImageFailed,
                         ),
                       ),
                     ],
