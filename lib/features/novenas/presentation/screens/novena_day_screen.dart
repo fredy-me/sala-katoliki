@@ -8,9 +8,11 @@ import '../../../../core/localization/localization_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/navigation_utils.dart';
 import '../../../../data/models/novena_model.dart';
+import '../../../../shared/services/share_image_service.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
 import '../../../../shared/widgets/novena_text_view.dart';
+import '../../../../shared/widgets/share_actions.dart';
 import '../providers/novena_providers.dart';
 
 class NovenaDayScreen extends ConsumerStatefulWidget {
@@ -98,10 +100,16 @@ class _NovenaDayScreenState extends ConsumerState<NovenaDayScreen> {
                         context.popOrGo('/novenas/${widget.novenaId}'),
                     onToggleLanguage: () =>
                         _toggleLanguage(languageCode, strings),
-                    onShare: () => _shareNovenaDay(
+                    onShareText: () => _shareNovenaDay(
                       novena: novena,
                       dayTitle: dayContent.title,
                       dayBody: dayContent.body,
+                      strings: strings,
+                    ),
+                    onShareImage: () => _shareNovenaDayImage(
+                      novena: novena,
+                      dayTitle: dayContent.title,
+                      dayBody: dayContent.readingText,
                       strings: strings,
                     ),
                     onToggleFavorite: () => ref
@@ -249,6 +257,34 @@ class _NovenaDayScreenState extends ConsumerState<NovenaDayScreen> {
     }
   }
 
+  Future<void> _shareNovenaDayImage({
+    required NovenaModel novena,
+    required String dayTitle,
+    required String dayBody,
+    required AppStrings strings,
+  }) async {
+    final shareText =
+        '${novena.title}\n\n${strings.novenaDayDayProgress(widget.day, novena.days.length)}: '
+        '$dayTitle\n\n$dayBody\n\n${strings.novenaDaySource}: Sala Katoliki App';
+
+    await ShareImageService.shareImage(
+      context: context,
+      content: ShareCardContent(
+        title: novena.title,
+        eyebrow: strings.novenaDayDayProgress(
+          widget.day,
+          novena.days.length,
+        ),
+        body: dayBody,
+        source: 'Sala Katoliki App',
+        sourceLabel: strings.novenaDaySource,
+      ),
+      shareText: shareText,
+      subject: novena.title,
+      failureMessage: strings.shareImageFailed,
+    );
+  }
+
   void _decreaseTextSize() {
     _textScale.value = (_textScale.value - _textScaleStep).clamp(
       _minTextScale,
@@ -274,7 +310,8 @@ class _ActionBar extends StatelessWidget {
     required this.isFavorite,
     required this.onBack,
     required this.onToggleLanguage,
-    required this.onShare,
+    required this.onShareText,
+    required this.onShareImage,
     required this.onToggleFavorite,
   });
 
@@ -282,7 +319,8 @@ class _ActionBar extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onBack;
   final VoidCallback onToggleLanguage;
-  final VoidCallback onShare;
+  final VoidCallback onShareText;
+  final VoidCallback onShareImage;
   final VoidCallback onToggleFavorite;
 
   @override
@@ -302,10 +340,10 @@ class _ActionBar extends StatelessWidget {
             onPressed: onToggleLanguage,
             icon: const Icon(Icons.translate_outlined),
           ),
-          IconButton(
-            tooltip: strings.novenaDayShare,
-            onPressed: onShare,
-            icon: const Icon(Icons.share_outlined),
+          ShareActionButtons(
+            strings: strings,
+            onShareText: onShareText,
+            onShareImage: onShareImage,
           ),
           IconButton(
             tooltip: isFavorite
