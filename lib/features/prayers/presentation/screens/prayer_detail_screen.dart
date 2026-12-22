@@ -116,7 +116,7 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
                             _toggleLanguage(activeLanguageCode, strings),
                         icon: const Icon(Icons.translate_outlined),
                       ),
-                      ShareActionButtons(
+                      ShareActionButton(
                         strings: strings,
                         onShareText: () => _sharePrayer(prayer, strings),
                         onShareImage: () => _sharePrayerImage(
@@ -270,8 +270,9 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
         title: prayer.title(),
         eyebrow: prayer.categoryLabel(activeLanguageCode),
         body: prayer.readingText,
-        source: source,
-        sourceLabel: strings.shareSource,
+        readingStyle: ShareImageService.readingStyleForPrayer(prayer.style),
+        footerText: strings.shareFooter,
+        endLabel: strings.shareEnd,
       ),
       shareText: shareText,
       subject: prayer.title(),
