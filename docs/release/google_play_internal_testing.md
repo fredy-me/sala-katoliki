@@ -37,7 +37,7 @@ The MVP:
 
 Notification permission is requested only when the user enables reminders.
 
-## Internal Testing Release Notes — 1.1.0 (build 13)
+## Internal Testing Release Notes — 1.1.1 (build 14)
 
 Mid-size update to the existing Android MVP:
 
