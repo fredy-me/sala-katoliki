@@ -162,7 +162,7 @@ abstract final class ShareImageService {
   };
 
   static const double _horizontalMargin = 88;
-  static const double _firstPageHeaderHeight = 356;
+  static const double _firstPageHeaderHeight = 326;
   static const double _continuationHeaderHeight = 176;
   static const double _footerHeight = 168;
   static const double _bodyTopGap = 40;
@@ -302,6 +302,7 @@ abstract final class ShareImageService {
       _drawHeader(
         canvas,
         content: content,
+        palette: palette,
         logo: logo,
         isFirstPage: isFirstPage,
         headerHeight: headerHeight,
@@ -804,22 +805,28 @@ abstract final class ShareImageService {
   static void _drawHeader(
     Canvas canvas, {
     required ShareCardContent content,
+    required _SharePalette palette,
     required ui.Image? logo,
     required bool isFirstPage,
     required double headerHeight,
   }) {
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, cardWidth, headerHeight),
-      Paint()..color = AppColors.navy,
+    final panelTop = isFirstPage ? 70.0 : 52.0;
+    final panelBottom = cardHeight - _footerHeight - 28;
+    final panelRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(50, panelTop, cardWidth - 50, panelBottom),
+      const Radius.circular(30),
     );
-    canvas.drawRect(
-      Rect.fromLTWH(0, headerHeight - 8, cardWidth, 8),
-      Paint()..color = AppColors.gold,
+    canvas.drawRRect(
+      panelRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = palette.primary.withValues(alpha: 0.72),
     );
 
     final logoSize = isFirstPage ? 88.0 : 64.0;
-    final logoLeft = _horizontalMargin;
-    final logoTop = isFirstPage ? 44.0 : 36.0;
+    final logoLeft = (cardWidth - logoSize) / 2;
+    final logoTop = isFirstPage ? 26.0 : 22.0;
     _drawLogo(canvas, logo, logoLeft, logoTop, logoSize);
 
     final brandPainter = TextPainter(
@@ -827,9 +834,9 @@ abstract final class ShareImageService {
         text: brand,
         style: TextStyle(
           color: AppColors.gold,
-          fontSize: 25,
+          fontSize: 24,
           fontWeight: FontWeight.w700,
-          letterSpacing: 3.2,
+          letterSpacing: 2.8,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -837,18 +844,18 @@ abstract final class ShareImageService {
     brandPainter.paint(
       canvas,
       Offset(
-        logoLeft + logoSize + 26,
-        logoTop + (logoSize - brandPainter.height) / 2,
+        (cardWidth - brandPainter.width) / 2,
+        logoTop + logoSize + 16,
       ),
     );
 
-    var textY = isFirstPage ? 158.0 : 120.0;
+    var textY = isFirstPage ? 184.0 : 112.0;
     if (isFirstPage && content.eyebrow.trim().isNotEmpty) {
       final eyebrowPainter = TextPainter(
         text: TextSpan(
           text: _cleanText(content.eyebrow).toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.goldSoft,
+          style: TextStyle(
+            color: palette.primary,
             fontSize: 24,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.6,
@@ -867,7 +874,7 @@ abstract final class ShareImageService {
       text: TextSpan(
         text: content.title,
         style: TextStyle(
-          color: AppColors.background,
+          color: palette.text,
           fontSize: isFirstPage ? 44 : 30,
           fontWeight: FontWeight.w700,
           height: 1.2,
