@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/localization_providers.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/navigation_utils.dart';
+import '../../../../shared/services/share_image_service.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
 import '../../../../shared/widgets/litany_text_view.dart';
+import '../../../../shared/widgets/share_actions.dart';
 import '../providers/novena_providers.dart';
 
 class NovenaClosingPrayerScreen extends ConsumerWidget {
@@ -73,6 +75,32 @@ class NovenaClosingPrayerScreen extends ConsumerWidget {
                         child: Text(
                           closingPrayer.title,
                           style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                      ),
+                      ShareActionButtons(
+                        strings: strings,
+                        onShareText: () => ShareImageService.shareText(
+                          context: context,
+                          text:
+                              '${closingPrayer.title}\n\n${closingPrayer.body}\n\n'
+                              '${strings.shareSource}: Sala Katoliki App',
+                          subject: closingPrayer.title,
+                          failureMessage: strings.shareFailed,
+                        ),
+                        onShareImage: () => ShareImageService.shareImage(
+                          context: context,
+                          content: ShareCardContent(
+                            title: closingPrayer.title,
+                            eyebrow: novena.title,
+                            body: closingPrayer.readingText,
+                            source: 'Sala Katoliki App',
+                            sourceLabel: strings.shareSource,
+                          ),
+                          shareText:
+                              '${closingPrayer.title}\n\n${closingPrayer.body}\n\n'
+                              '${strings.shareSource}: Sala Katoliki App',
+                          subject: closingPrayer.title,
+                          failureMessage: strings.shareImageFailed,
                         ),
                       ),
                     ],
