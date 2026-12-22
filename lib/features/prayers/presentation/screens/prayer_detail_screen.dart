@@ -5,10 +5,12 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/localization/localization_providers.dart';
 import '../../../../core/utils/navigation_utils.dart';
+import '../../../../shared/services/share_image_service.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
 import '../../../../shared/widgets/litany_text_view.dart';
 import '../../../../shared/widgets/prayer_text_view.dart';
+import '../../../../shared/widgets/share_actions.dart';
 import '../../domain/entities/prayer_entity.dart';
 import '../providers/prayer_providers.dart';
 
@@ -114,10 +116,14 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
                             _toggleLanguage(activeLanguageCode, strings),
                         icon: const Icon(Icons.translate_outlined),
                       ),
-                      IconButton(
-                        tooltip: strings.prayerDetailShare,
-                        onPressed: () => _sharePrayer(prayer, strings),
-                        icon: const Icon(Icons.share_outlined),
+                      ShareActionButtons(
+                        strings: strings,
+                        onShareText: () => _sharePrayer(prayer, strings),
+                        onShareImage: () => _sharePrayerImage(
+                          prayer,
+                          strings,
+                          activeLanguageCode,
+                        ),
                       ),
                       IconButton(
                         tooltip: isFavorite
@@ -245,6 +251,32 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(strings.prayerDetailShareFailed)));
     }
+  }
+
+  Future<void> _sharePrayerImage(
+    PrayerEntity prayer,
+    AppStrings strings,
+    String activeLanguageCode,
+  ) async {
+    final source = prayer.source?.trim().isNotEmpty == true
+        ? prayer.source!
+        : strings.shareDefaultSource;
+    final shareText =
+        '${prayer.title()}\n\n${prayer.text()}\n\n${strings.prayerDetailSource}: $source';
+
+    await ShareImageService.shareImage(
+      context: context,
+      content: ShareCardContent(
+        title: prayer.title(),
+        eyebrow: prayer.categoryLabel(activeLanguageCode),
+        body: prayer.readingText,
+        source: source,
+        sourceLabel: strings.shareSource,
+      ),
+      shareText: shareText,
+      subject: prayer.title(),
+      failureMessage: strings.shareImageFailed,
+    );
   }
 
   void _decreaseTextSize() {
