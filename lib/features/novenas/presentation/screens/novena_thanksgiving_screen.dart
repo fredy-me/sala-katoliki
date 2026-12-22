@@ -77,7 +77,7 @@ class NovenaThanksgivingScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                       ),
-                      ShareActionButtons(
+                      ShareActionButton(
                         strings: strings,
                         onShareText: () => ShareImageService.shareText(
                           context: context,
@@ -93,8 +93,11 @@ class NovenaThanksgivingScreen extends ConsumerWidget {
                             title: section.title,
                             eyebrow: novena.title,
                             body: section.readingText,
-                            source: 'Sala Katoliki App',
-                            sourceLabel: strings.shareSource,
+                            readingStyle: isStRitaNovena
+                                ? ShareReadingStyle.novenaThanksgiving
+                                : ShareReadingStyle.novena,
+                            footerText: strings.shareFooter,
+                            endLabel: strings.shareEnd,
                           ),
                           shareText:
                               '${section.title}\n\n${section.body}\n\n'
